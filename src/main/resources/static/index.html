@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 汗蒸馆会员管理系统</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --main-gradient: linear-gradient(90deg, #fbbf24 0%, #34d399 100%);
+            --card-bg: #fff;
+            --card-shadow: 0 4px 24px 0 rgba(52,211,153,0.10), 0 1.5px 6px 0 rgba(251,191,36,0.10);
+            --primary: #34d399;
+            --secondary: #fbbf24;
+            --danger: #ef4444;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --bg: #f0fdf4;
+        }
+        body {
+            background: var(--bg);
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--text-main);
+        }
+        .hero {
+            background: var(--main-gradient);
+            color: #fff;
+            padding: 3rem 2rem 2rem 2rem;
+            border-radius: 0 0 2.5rem 2.5rem;
+            box-shadow: 0 8px 32px 0 rgba(52,211,153,0.10);
+            text-align: center;
+            position: relative;
+        }
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        .hero-desc {
+            font-size: 1.2rem;
+            color: #fef9c3;
+            margin-bottom: 1.5rem;
+        }
+        .member-section {
+            max-width: 1100px;
+            margin: -3rem auto 0 auto;
+            padding: 4rem 1rem 4rem 1rem;
+        }
+        .member-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .member-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .add-btn {
+            background: var(--secondary);
+            color: #fff;
+            border: none;
+            border-radius: 2rem;
+            padding: 0.7rem 1.7rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px 0 rgba(251,191,36,0.10);
+            transition: background 0.2s;
+        }
+        .add-btn:hover {
+            background: var(--primary);
+        }
+        .member-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 2rem;
+        }
+        .member-card {
+            background: var(--card-bg);
+            border-radius: 1.5rem;
+            box-shadow: var(--card-shadow);
+            padding: 2rem 1.5rem 1.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            position: relative;
+            transition: transform 0.15s;
+        }
+        .member-card:hover {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 8px 32px 0 rgba(52,211,153,0.18);
+        }
+        .member-avatar {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 50%;
+            background: var(--main-gradient);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .member-info {
+            flex: 1;
+            width: 100%;
+        }
+        .member-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+        .member-meta {
+            color: var(--text-light);
+            font-size: 0.98rem;
+            margin-bottom: 0.2rem;
+        }
+        .member-level {
+            display: inline-block;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 1rem;
+            padding: 0.2rem 0.9rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .member-actions {
+            display: flex;
+            gap: 0.7rem;
+            margin-top: 1rem;
+        }
+        .edit-btn, .delete-btn {
+            border: none;
+            border-radius: 0.7rem;
+            padding: 0.5rem 1.2rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .edit-btn {
+            background: var(--primary);
+            color: #fff;
+        }
+        .edit-btn:hover {
+            background: var(--secondary);
+        }
+        .delete-btn {
+            background: var(--danger);
+            color: #fff;
+        }
+        .delete-btn:hover {
+            background: #b91c1c;
+        }
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(52,211,153,0.13);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #fff;
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(251,191,36,0.18);
+            width: 95%;
+            max-width: 420px;
+            animation: modal-pop 0.35s cubic-bezier(.4,2,.6,1);
+            position: relative;
+        }
+        @keyframes modal-pop {
+            from { transform: scale(0.92) translateY(40px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .modal-header {
+            padding: 1.5rem 2rem 1rem 2rem;
+            border-bottom: 1px solid #fbbf24;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--secondary);
+            transition: color 0.2s;
+        }
+        .close-btn:hover {
+            color: var(--danger);
+        }
+        .modal-body {
+            padding: 1.5rem 2rem 1rem 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--primary);
+        }
+        .form-group input, .form-group select {
+            width: 95%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #fbbf24;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            background: #f0fdf4;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(52,211,153,0.12);
+        }
+        .modal-footer {
+            padding: 1.25rem 2rem 1.5rem 2rem;
+            border-top: 1px solid #fbbf24;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+        .modal-footer .btn {
+            min-width: 80px;
+            font-size: 1rem;
+        }
+        /* 悬浮AI助手按钮 */
+        .ai-fab {
+            position: fixed;
+            right: 2.5rem;
+            bottom: 2.5rem;
+            z-index: 1200;
+            background: var(--main-gradient);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 4.2rem;
+            height: 4.2rem;
+            box-shadow: 0 4px 16px 0 rgba(52,211,153,0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+        .ai-fab:hover {
+            box-shadow: 0 8px 32px 0 rgba(251,191,36,0.18);
+            transform: scale(1.08);
+        }
+        /* AI助手弹窗 */
+        .ai-modal-content {
+            max-width: 700px;
+            padding: 0;
+        }
+        .ai-header {
+            background: var(--main-gradient);
+            color: #fff;
+            padding: 2rem 3rem;
+            border-radius: 1.5rem 1.5rem 0 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .ai-header h2 {
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+        .ai-messages {
+            min-height: 220px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 2rem 3rem 1.5rem 3rem;
+            background: #f0fdf4;
+        }
+        .ai-message {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.2rem;
+        }
+        .ai-message.user { flex-direction: row-reverse; }
+        .ai-avatar {
+            width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+        }
+        .ai-message.user .ai-avatar { background: var(--primary); color: #fff; }
+        .ai-message.bot .ai-avatar { background: var(--secondary); color: #fff; }
+        .ai-bubble {
+            background: #fff;
+            border: 1px solid #fbbf24;
+            border-radius: 1rem;
+            padding: 0.8rem 1.2rem;
+            box-shadow: 0 1px 2px 0 rgba(251,191,36,0.05);
+            position: relative;
+            font-size: 1rem;
+        }
+        .ai-message.user .ai-bubble { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .ai-message.bot .ai-bubble { background: #fff; color: var(--text-main); border-color: var(--secondary); }
+        .ai-input-bar {
+            background: #f0fdf4;
+            border-top: 1px solid #fbbf24;
+            padding: 1.5rem 3rem;
+        }
+        .ai-input-container {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+        .ai-input {
+            flex: 1;
+            background: #fff;
+            border: 1px solid #fbbf24;
+            border-radius: 1rem;
+            padding: 0.8rem 1.2rem;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            min-height: 2.5rem;
+            max-height: 6rem;
+            transition: all 0.2s ease;
+        }
+        .ai-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(52,211,153,0.10);
+        }
+        .ai-input::placeholder { color: var(--text-light); }
+        .ai-send-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+        }
+        .ai-send-btn:hover:not(:disabled) {
+            background: var(--secondary);
+        }
+        .ai-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .hidden { display: none !important; }
+        @media (max-width: 700px) {
+            .hero { padding: 2rem 0.5rem 1.5rem 0.5rem; }
+            .member-section { padding: 1rem 0.2rem 3rem 0.2rem; }
+            .member-list { gap: 1rem; }
+            .ai-fab { right: 1rem; bottom: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="hero-title">汗蒸馆会员管理系统</div>
+        <div class="hero-desc">高端健康 · 智能管理 · 会员尊享</div>
+        <img src="https://img1.baidu.com/it/u=50629661,3897305780&fm=253&fmt=auto&app=138&f=JPEG?w=667&h=500" alt="汗蒸馆" style="width:120px;height:120px;border-radius:50%;box-shadow:0 4px 16px #fbbf24;object-fit:cover; margin-top:1rem;">
+    </div>
+    <div class="member-section">
+        <div class="member-header">
+            <div class="member-title">会员列表</div>
+            <div style="display: flex; gap: 0.7rem;">
+                <button class="add-btn" onclick="loadMembers()" style="background: var(--primary);"><i class="fas fa-sync-alt"></i> 刷新</button>
+                <button class="add-btn" onclick="showMemberModal()"><i class="fas fa-user-plus"></i> 新增会员</button>
+            </div>
+        </div>
+        <div class="member-list" id="memberList"></div>
+    </div>
+    <!-- 会员新增/编辑弹窗 -->
+    <div id="memberModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="memberModalTitle">新增会员</h3>
+                <button class="close-btn" onclick="hideMemberModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="memberForm">
+                    <input type="hidden" id="memberId">
+                    <div class="form-group">
+                        <label for="memberName">姓名</label>
+                        <input type="text" id="memberName" required placeholder="请输入会员姓名">
+                    </div>
+                    <div class="form-group">
+                        <label for="memberPhone">手机号</label>
+                        <input type="text" id="memberPhone" required maxlength="11" placeholder="请输入手机号">
+                    </div>
+                    <div class="form-group">
+                        <label for="memberLevel">会员等级</label>
+                        <select id="memberLevel">
+                            <option value="普通">普通</option>
+                            <option value="黄金">黄金</option>
+                            <option value="钻石">钻石</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="memberExpire">到期时间</label>
+                        <input type="date" id="memberExpire" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn add-btn" onclick="saveMember()">保存</button>
+                <button class="btn delete-btn" onclick="hideMemberModal()">取消</button>
+            </div>
+        </div>
+    </div>
+    <!-- 悬浮AI助手按钮 -->
+    <button class="ai-fab" onclick="showAiModal()"><i class="fas fa-robot"></i></button>
+    <!-- AI助手弹窗 -->
+    <div id="aiModal" class="modal hidden">
+        <div class="modal-content ai-modal-content">
+            <div class="ai-header">
+                <i class="fas fa-robot"></i>
+                <h2>AI智能助手</h2>
+                <div style="margin-left:auto; display: flex; gap: 10px; align-items: center;">
+                    <button onclick="clearAiChat()" style="background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-size: 0.9em;" title="清空聊天记录">
+                        <i class="fas fa-broom"></i> 清空
+                    </button>
+                    <button onclick="checkAiConnection()" style="background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-size: 0.9em;" title="重新连接">
+                        <i class="fas fa-sync-alt"></i> 重连
+                    </button>
+                    <button class="close-btn" onclick="hideAiModal()" style="color:#fff; font-size:1.5rem; background: none; border: none; cursor: pointer;">&times;</button>
+                </div>
+            </div>
+            <div class="ai-messages" id="aiMessages">
+                <div class="ai-message bot">
+                    <div class="ai-avatar"><i class="fas fa-robot"></i></div>
+                    <div class="ai-bubble">
+                        欢迎使用汗蒸馆AI助手！<br>本助手基于 <b>Langchain4j + Function Calling</b> 技术，可为您解答会员管理相关问题。
+                    </div>
+                </div>
+            </div>
+            <div class="ai-input-bar">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.9em; color: var(--text-light);">
+                    <div>
+                        <span id="aiStatusIndicator" style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ccc; margin-right: 5px;"></span>
+                        <span id="aiStatusText">检查中...</span>
+                    </div>
+                    <div id="aiMessageCount" style="font-size: 0.8em;">
+                        消息: <span id="messageCounter">0</span>
+                    </div>
+                </div>
+                <div class="ai-input-container">
+                    <textarea id="aiInput" class="ai-input" placeholder="请输入您的问题..." rows="1" onkeydown="handleAiKeyDown(event)"></textarea>
+                    <button id="aiSendBtn" class="ai-send-btn" onclick="sendAiMessage()" disabled><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // --- 会员数据 ---
+        let members = [];
+        let currentEditingMemberId = null;
+        
+        // API基础URL
+        const API_BASE_URL = '/api/members';
+        
+        // 通用请求函数
+        async function apiRequest(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('API请求失败:', error);
+                throw error;
+            }
+        }
+        
+        // 检查后端连接状态
+        async function checkBackendConnection() {
+            try {
+                await apiRequest('/api/test/health');
+                return true;
+            } catch (error) {
+                console.error('后端连接检查失败:', error);
+                return false;
+            }
+        }
+        
+        // 加载会员列表
+        async function loadMembers() {
+            // 声明在函数顶部，确保在finally块中也能访问
+            const refreshBtn = document.querySelector('.member-header .add-btn');
+            let originalText = '';
+            
+            try {
+                // 显示加载状态
+                const list = document.getElementById('memberList');
+                if (list) {
+                    list.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-light);">正在加载会员数据...</div>';
+                }
+                // 显示刷新按钮的加载状态
+                if (refreshBtn && refreshBtn.innerHTML.includes('sync-alt')) {
+                    originalText = refreshBtn.textContent;
+                    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 刷新中...';
+                    refreshBtn.disabled = true;
+                }
+                const result = await apiRequest(`${API_BASE_URL}/get`);
+                if (result.code === 200) {
+                    members = result.data || [];
+                    renderMembers();
+                } else {
+                    console.error('加载会员列表失败:', result.message);
+                    if (list) {
+                        list.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--danger);">加载失败：' + result.message + '</div>';
+                    }
+                }
+            } catch (error) {
+                console.error('加载会员列表失败:', error);
+                const list = document.getElementById('memberList');
+                if (list) {
+                    list.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--danger);">网络连接失败，请检查后端服务是否启动</div>';
+                }
+            } finally {
+                // 恢复刷新按钮状态
+                if (refreshBtn && refreshBtn.innerHTML.includes('spinner')) {
+                    refreshBtn.innerHTML = originalText;
+                    refreshBtn.disabled = false;
+                }
+            }
+        }
+
+        function renderMembers() {
+            const list = document.getElementById('memberList');
+            if (!list) return;
+            
+            if (!members || members.length === 0) {
+                list.innerHTML = `
+                    <div style="text-align: center; padding: 4rem 2rem; color: var(--text-light);">
+                        <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                        <div style="font-size: 1.2rem; margin-bottom: 0.5rem;">暂无会员数据</div>
+                        <div style="font-size: 0.9rem; opacity: 0.7;">点击"新增会员"按钮开始添加会员</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = members.map(m => {
+                const expireDate = new Date(m.expire);
+                const isExpired = expireDate < new Date();
+                const statusText = isExpired ? '已过期' : '有效';
+                const statusColor = isExpired ? '#dc3545' : '#28a745';
+                
+                return `
+                    <div class="member-card">
+                        <div class="member-avatar">${m.name[0]}</div>
+                        <div class="member-info">
+                            <div class="member-name">${m.name}</div>
+                            <div class="member-meta">手机号：${m.phone}</div>
+                            <div class="member-level">${m.level}</div>
+                            <div class="member-meta">到期：${m.expire} <span style="color: ${statusColor}; font-weight: 600;">(${statusText})</span></div>
+                        </div>
+                        <div class="member-actions">
+                            <button class="edit-btn" onclick="showMemberModal(${m.id})"><i class="fas fa-edit"></i> 编辑</button>
+                            <button class="delete-btn" onclick="deleteMember(${m.id})"><i class="fas fa-trash"></i> 删除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function showMemberModal(id = null) {
+            const modal = document.getElementById('memberModal');
+            const title = document.getElementById('memberModalTitle');
+            const form = document.getElementById('memberForm');
+            form.reset();
+            if (id) {
+                currentEditingMemberId = id;
+                const m = members.find(x => x.id === id);
+                if (m) {
+                    title.textContent = '编辑会员';
+                    document.getElementById('memberId').value = m.id;
+                    document.getElementById('memberName').value = m.name;
+                    document.getElementById('memberPhone').value = m.phone;
+                    document.getElementById('memberLevel').value = m.level;
+                    document.getElementById('memberExpire').value = m.expire;
+                }
+            } else {
+                currentEditingMemberId = null;
+                title.textContent = '新增会员';
+                setDefaultDate(); // 新增会员时设置默认日期
+            }
+            modal.classList.remove('hidden');
+            
+            // 添加点击外部关闭功能
+            modal.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    hideMemberModal();
+                }
+            });
+        }
+        function hideMemberModal() {
+            document.getElementById('memberModal').classList.add('hidden');
+        }
+        async function saveMember() {
+            const name = document.getElementById('memberName').value.trim();
+            const phone = document.getElementById('memberPhone').value.trim();
+            const level = document.getElementById('memberLevel').value;
+            const expire = document.getElementById('memberExpire').value;
+            
+            if (!name) {
+                alert('请输入会员姓名！');
+                return;
+            }
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                alert('请输入有效的手机号（11位数字，以1开头）！');
+                return;
+            }
+            if (!expire) {
+                alert('请选择到期时间！');
+                return;
+            }
+            
+            const memberData = {
+                name: name,
+                phone: phone,
+                level: level,
+                expire: expire
+            };
+            
+            // 显示加载状态
+            const saveBtn = document.querySelector('.modal-footer .add-btn');
+            const originalText = saveBtn.textContent;
+            saveBtn.textContent = '保存中...';
+            saveBtn.disabled = true;
+            
+            try {
+                console.log("update ....")
+                if (currentEditingMemberId) {
+                    // 编辑会员
+                    const updateData = {
+                        id: currentEditingMemberId,
+                        ...memberData
+                    };
+                    const result = await apiRequest(`${API_BASE_URL}/update`, {
+                        method: 'POST',
+                        body: JSON.stringify(updateData)
+                    });
+                    
+                    if (result.code === 200) {
+                        alert('会员信息更新成功！');
+                        await loadMembers();
+                        hideMemberModal();
+                    } else {
+                        alert('更新失败：' + result.message);
+                    }
+                } else {
+                    // 新增会员
+                    const result = await apiRequest(`${API_BASE_URL}/add`, {
+                        method: 'POST',
+                        body: JSON.stringify(memberData)
+                    });
+                    
+                    if (result.code === 200) {
+                        alert('会员添加成功！');
+                        await loadMembers();
+                        hideMemberModal();
+                    } else {
+                        alert('添加失败：' + result.message);
+                    }
+                }
+            } catch (error) {
+                console.error('保存会员失败:', error);
+                alert('操作失败，请检查网络连接');
+            } finally {
+                // 恢复按钮状态
+                saveBtn.textContent = originalText;
+                saveBtn.disabled = false;
+            }
+        }
+        async function deleteMember(id) {
+            if (confirm('确定要删除该会员吗？')) {
+                // 显示加载状态
+                const deleteBtn = event.target;
+                const originalText = deleteBtn.textContent;
+                deleteBtn.textContent = '删除中...';
+                deleteBtn.disabled = true;
+                
+                try {
+                    const result = await apiRequest(`${API_BASE_URL}/delete?id=${id}`, {
+                        method: 'POST'
+                    });
+                    
+                    if (result.code === 200) {
+                        alert('会员删除成功！');
+                        await loadMembers();
+                    } else {
+                        alert('删除失败：' + result.message);
+                    }
+                } catch (error) {
+                    console.error('删除会员失败:', error);
+                    alert('删除失败，请检查网络连接');
+                } finally {
+                    // 恢复按钮状态
+                    deleteBtn.textContent = originalText;
+                    deleteBtn.disabled = false;
+                }
+            }
+        }
+        // --- AI助手弹窗 ---
+        let aiMessages = [
+            { 
+                type: 'bot', 
+                content: '🌿 欢迎使用汗蒸馆AI助手！<br><br>我是您的专属会员管理助手，基于 <b>Langchain4j + Function Calling</b> 技术构建。<br><br>🎯 <b>我能为您做什么：</b><br>• 📝 新增会员：<code>"我要新增一个会员"</code><br>• 🔍 查询会员：<code>"查询所有会员"</code> 或 <code>"查看ID为1的会员"</code><br>• ✏️ 更新信息：<code>"更新会员信息"</code><br>• 🗑️ 删除会员：<code>"删除ID为1的会员"</code><br><br>💡 <b>小贴士：</b>您可以用自然语言与我对话，我会智能理解您的需求并自动执行相应操作！' 
+            }
+        ];
+        
+        // AI助手状态管理
+        let aiState = {
+            isConnected: false,
+            isProcessing: false,
+            lastOperation: null
+        };
+        
+        function showAiModal() {
+            const modal = document.getElementById('aiModal');
+            modal.classList.remove('hidden');
+            renderAiMessages();
+            
+            // 检查AI服务连接状态
+            checkAiConnection();
+            
+            // 添加点击外部关闭功能
+            modal.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    hideAiModal();
+                }
+            });
+            
+            // 聚焦到输入框
+            setTimeout(() => {
+                document.getElementById('aiInput').focus();
+            }, 300);
+        }
+        
+        function hideAiModal() {
+            document.getElementById('aiModal').classList.add('hidden');
+        }
+        
+        function setupAiInput() {
+            const input = document.getElementById('aiInput');
+            const sendBtn = document.getElementById('aiSendBtn');
+            
+            input.addEventListener('input', function() {
+                sendBtn.disabled = !this.value.trim() || aiState.isProcessing;
+                
+                // 智能建议
+                const value = this.value.toLowerCase();
+                if (value.length > 2) {
+                    showInputSuggestions(value);
+                } else {
+                    hideInputSuggestions();
+                }
+            });
+            
+            // 添加输入提示
+            input.addEventListener('focus', function() {
+                if (!aiState.isConnected) {
+                    addAiMessage('⚠️ 检测到AI服务连接异常，请检查后端服务是否正常运行。', 'bot');
+                } else {
+                    showCommonQuestions();
+                }
+            });
+            
+            input.addEventListener('blur', function() {
+                // 延迟隐藏建议，以便点击建议项
+                setTimeout(() => hideInputSuggestions(), 200);
+            });
+        }
+        
+        function showCommonQuestions() {
+            if (aiMessages.length <= 1) { // 只在初始状态显示
+                const suggestions = `
+                    <div style="margin-top: 10px;">
+                        <b>💡 常用操作示例：</b><br>
+                        <div style="margin: 5px 0;">
+                            <span onclick="sendQuickMessage('查询所有会员')" style="display: inline-block; margin: 2px; padding: 3px 8px; background: #e0f2fe; border: 1px solid #0284c7; border-radius: 12px; cursor: pointer; font-size: 0.85em; color: #0284c7;">查询所有会员</span>
+                            <span onclick="sendQuickMessage('我要新增一个会员')" style="display: inline-block; margin: 2px; padding: 3px 8px; background: #dcfce7; border: 1px solid #16a34a; border-radius: 12px; cursor: pointer; font-size: 0.85em; color: #16a34a;">新增会员</span>
+                            <span onclick="sendQuickMessage('统计会员信息')" style="display: inline-block; margin: 2px; padding: 3px 8px; background: #fef3c7; border: 1px solid #d97706; border-radius: 12px; cursor: pointer; font-size: 0.85em; color: #d97706;">统计信息</span>
+                        </div>
+                    </div>
+                `;
+                addAiMessage(suggestions, 'bot');
+            }
+        }
+        
+        function showInputSuggestions(input) {
+            const suggestions = [];
+            
+            if (input.includes('新增') || input.includes('添加') || input.includes('注册')) {
+                suggestions.push('我要新增一个会员');
+            }
+            if (input.includes('查询') || input.includes('查看') || input.includes('显示')) {
+                suggestions.push('查询所有会员');
+                suggestions.push('查看ID为1的会员信息');
+            }
+            if (input.includes('删除') || input.includes('移除')) {
+                suggestions.push('删除ID为1的会员');
+            }
+            if (input.includes('更新') || input.includes('修改') || input.includes('编辑')) {
+                suggestions.push('更新会员信息');
+            }
+            if (input.includes('统计') || input.includes('分析')) {
+                suggestions.push('统计会员信息');
+            }
+            
+            // 这里可以添加建议显示逻辑，暂时省略以保持简洁
+        }
+        
+        function hideInputSuggestions() {
+            // 隐藏建议逻辑
+        }
+        
+        function handleAiKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendAiMessage();
+            }
+        }
+        
+        // 检查AI服务连接状态
+        async function checkAiConnection() {
+            const statusIndicator = document.getElementById('aiStatusIndicator');
+            const statusText = document.getElementById('aiStatusText');
+            
+            // 设置检查中状态
+            statusIndicator.style.background = '#fbbf24';
+            statusText.textContent = '检查中...';
+            
+            try {
+                const response = await apiRequest('/api/ai/health');
+                aiState.isConnected = response.code === 200;
+                
+                if (aiState.isConnected) {
+                    statusIndicator.style.background = '#34d399';
+                    statusText.textContent = 'AI服务已连接';
+                    console.log('AI服务连接正常');
+                } else {
+                    statusIndicator.style.background = '#ef4444';
+                    statusText.textContent = 'AI服务异常';
+                    addAiMessage('⚠️ AI服务连接异常，部分功能可能不可用。', 'bot');
+                }
+            } catch (error) {
+                aiState.isConnected = false;
+                statusIndicator.style.background = '#ef4444';
+                statusText.textContent = 'AI服务离线';
+                console.warn('AI服务连接检查失败:', error);
+                
+                // 只在首次检查失败时显示错误消息
+                if (!document.querySelector('[data-index]')) {
+                    addAiMessage('❌ 无法连接到AI服务，请检查后端服务是否正常运行。', 'bot');
+                }
+            }
+        }
+        
+        async function sendAiMessage() {
+            const input = document.getElementById('aiInput');
+            const sendBtn = document.getElementById('aiSendBtn');
+            const message = input.value.trim();
+            
+            if (!message || aiState.isProcessing) return;
+            
+            // 设置处理状态
+            aiState.isProcessing = true;
+            
+            // 禁用输入和按钮
+            input.value = '';
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            
+            // 添加用户消息
+            addAiMessage(message, 'user');
+            
+            // 添加"正在思考"消息
+            const thinkingMessageIndex = aiMessages.length;
+            addAiMessage('<i class="fas fa-spinner fa-spin"></i> 🤔 正在思考中，请稍候...', 'bot');
+            
+            try {
+                // 准备聊天历史（排除系统消息和当前正在思考的消息）
+                const history = aiMessages.slice(1, -1)
+                    .filter(msg => !msg.content.includes('fa-spinner')) // 过滤掉加载消息
+                    .map(msg => ({
+                        role: msg.type === 'user' ? 'user' : 'assistant',
+                        content: msg.content.replace(/<[^>]*>/g, '').replace(/🤔.*?\.\.\./, '') // 移除HTML标签和思考提示
+                    }));
+                
+                console.log('发送AI请求:', { message, history });
+                
+                // 调用后端 AI 接口
+                const response = await apiRequest('/api/ai/chat', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        message: message,
+                        history: history
+                    })
+                });
+                
+                console.log('AI响应:', response);
+                
+                // 移除"正在思考"消息
+                aiMessages.splice(thinkingMessageIndex, 1);
+                
+                if (response.code === 200) {
+                    // 添加AI回复
+                    const aiResponse = response.data;
+                    addAiMessage(aiResponse, 'bot');
+                    
+                    // 检查是否执行了会员操作并刷新列表
+                    if (aiResponse.includes('成功新增') || 
+                        aiResponse.includes('成功删除') || 
+                        aiResponse.includes('成功更新') ||
+                        aiResponse.includes('已成功')) {
+                        
+                        aiState.lastOperation = 'success';
+                        
+                        // 显示操作成功提示
+                        addAiMessage('✅ 操作已完成，正在刷新会员列表...', 'bot');
+                        
+                        // 延迟刷新会员列表
+                        setTimeout(async () => {
+                            await loadMembers();
+                            addAiMessage('🔄 会员列表已刷新完成！', 'bot');
+                        }, 1000);
+                    }
+                    
+                    // 如果是查询操作，提供快捷操作选项
+                    if (aiResponse.includes('会员列表') || aiResponse.includes('会员信息')) {
+                        setTimeout(() => {
+                            addQuickActionButtons();
+                        }, 500);
+                    }
+                    
+                } else {
+                    addAiMessage('❌ 抱歉，AI服务暂时不可用：' + response.message, 'bot');
+                }
+                
+            } catch (error) {
+                console.error('AI聊天请求失败:', error);
+                // 移除"正在思考"消息
+                aiMessages.splice(thinkingMessageIndex, 1);
+                
+                if (error.message.includes('404')) {
+                    addAiMessage('❌ AI服务接口不存在，请检查后端服务配置。<br><br>🔧 <b>可能的原因：</b><br>• 后端服务未启动<br>• AI控制器路径配置错误', 'bot');
+                } else if (error.message.includes('500')) {
+                    addAiMessage('❌ AI服务内部错误，请检查API Key配置和服务状态。<br><br>🔧 <b>可能的原因：</b><br>• DeepSeek API Key未配置或无效<br>• AI服务内部异常<br>• 数据库连接问题', 'bot');
+                } else if (error.message.includes('timeout')) {
+                    addAiMessage('⏱️ 请求超时，AI服务响应较慢。<br><br>🔧 <b>建议：</b><br>• 稍后重试<br>• 检查网络连接<br>• 简化问题描述', 'bot');
+                } else {
+                    addAiMessage('❌ 网络连接失败，请检查后端服务是否启动。<br><br>💡 <b>解决方案：</b><br>1. 确认后端服务正在运行<br>2. 检查API Key是否正确配置<br>3. 查看浏览器控制台获取详细错误信息<br>4. 点击 "重连" 按钮重新连接', 'bot');
+                }
+                
+                aiState.isConnected = false;
+                
+            } finally {
+                // 恢复按钮状态
+                aiState.isProcessing = false;
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+                renderAiMessages();
+            }
+        }
+        
+        function addAiMessage(content, type) {
+            aiMessages.push({ type, content, timestamp: new Date().toLocaleTimeString() });
+            renderAiMessages();
+            updateMessageCounter();
+        }
+        
+        function updateMessageCounter() {
+            const counter = document.getElementById('messageCounter');
+            if (counter) {
+                // 计算用户消息数量（排除系统消息）
+                const userMessages = aiMessages.filter(msg => msg.type === 'user').length;
+                counter.textContent = userMessages;
+            }
+        }
+        
+        function renderAiMessages() {
+            const aiMessagesDiv = document.getElementById('aiMessages');
+            aiMessagesDiv.innerHTML = aiMessages.map((msg, index) => {
+                const avatar = msg.type === 'user' ? 'fas fa-user' : 'fas fa-robot';
+                // 将换行符转换为<br>标签，保持代码格式
+                const formattedContent = msg.content
+                    .replace(/\n/g, '<br>')
+                    .replace(/`([^`]+)`/g, '<code style="background:#f0f0f0;padding:2px 4px;border-radius:3px;font-family:monospace;">$1</code>');
+                
+                return `
+                    <div class="ai-message ${msg.type}" data-index="${index}">
+                        <div class="ai-avatar"><i class="${avatar}"></i></div>
+                        <div class="ai-bubble">
+                            ${formattedContent}
+                            ${msg.timestamp ? `<div style="font-size:0.8em;color:#999;margin-top:5px;">${msg.timestamp}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            aiMessagesDiv.scrollTop = aiMessagesDiv.scrollHeight;
+        }
+        
+        // 添加快捷操作按钮
+        function addQuickActionButtons() {
+            const quickActions = `
+                <div style="margin-top: 10px;">
+                    <b>🚀 快捷操作：</b><br>
+                    <button onclick="sendQuickMessage('我要新增一个会员')" style="margin: 2px; padding: 5px 10px; border: 1px solid #34d399; background: #f0fdf4; border-radius: 15px; cursor: pointer; font-size: 0.9em;">➕ 新增会员</button>
+                    <button onclick="sendQuickMessage('查询所有会员')" style="margin: 2px; padding: 5px 10px; border: 1px solid #fbbf24; background: #fef9c3; border-radius: 15px; cursor: pointer; font-size: 0.9em;">🔍 查询会员</button>
+                    <button onclick="sendQuickMessage('帮我统计会员信息')" style="margin: 2px; padding: 5px 10px; border: 1px solid #60a5fa; background: #eff6ff; border-radius: 15px; cursor: pointer; font-size: 0.9em;">📊 统计信息</button>
+                </div>
+            `;
+            addAiMessage(quickActions, 'bot');
+        }
+        
+        // 发送快捷消息
+        function sendQuickMessage(message) {
+            document.getElementById('aiInput').value = message;
+            sendAiMessage();
+        }
+        
+        // 清空聊天记录
+        function clearAiChat() {
+            if (confirm('确定要清空所有聊天记录吗？')) {
+                aiMessages = [aiMessages[0]]; // 保留欢迎消息
+                renderAiMessages();
+                updateMessageCounter();
+                addAiMessage('🗑️ 聊天记录已清空！您可以重新开始对话。', 'bot');
+            }
+        }
+        // 设置默认日期为明天
+        function setDefaultDate() {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const dateStr = tomorrow.toISOString().split('T')[0];
+            document.getElementById('memberExpire').value = dateStr;
+        }
+        
+        // 键盘事件处理
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                hideMemberModal();
+                hideAiModal();
+            }
+        });
+        
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 检查后端连接状态
+            const isConnected = await checkBackendConnection();
+            if (!isConnected) {
+                console.warn('后端服务连接失败，部分功能可能不可用');
+            }
+            
+            loadMembers();
+            setupAiInput();
+            setDefaultDate();
+            
+            // 初始化AI助手
+            updateMessageCounter();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: abc123
+    url: jdbc:mysql://localhost:3306/ai_assistant
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      database: 4
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10485760
+      max-request-size: 10485760
+mybatis-plus:
+  configuration:
+    cache-enabled: on
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-field: isDel # 全局逻辑删除的实体字段名
+      logic-delete-value: 1 # 逻辑已删除值(默认为 1)
+      logic-not-delete-value: 0 # 逻辑未删除值(默认为 0)
+springfox:
+  documentation:
+    swagger-ui:
+      enabled: true
+
+logging:
+  level:
+    #日志级别 root表示所有包，也可以单独配置具体包 fatal error warn info debug trace off
+    root: debug
+  file:
+    path: ./
+    name: app.log
+
+
+# Langchain4j 配置
+langchain4j:
+  open-ai:
+    chat-model:
+      api-key: demo
+      base-url: http://langchain4j.dev/demo/openai/v1
+      model-name: gpt-4o-mini
+      log-requests: true
+      log-responses: true
